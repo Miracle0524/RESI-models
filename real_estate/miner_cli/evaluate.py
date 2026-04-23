@@ -176,6 +176,7 @@ def run_inference(
 def evaluate_model(
     model_path: str | Path,
     max_size_mb: int = 200,
+    test_data_path: str | Path | None = None,
 ) -> EvaluateResult:
     """
     Evaluate an ONNX model locally.
@@ -184,11 +185,16 @@ def evaluate_model(
     1. Validates model file (exists, size, ONNX format)
     2. Validates model interface (input/output shapes)
     3. Runs inference on test samples
-    4. Calculates metrics (MAPE, score)
+    4. Calculates metrics (MAPE, score) — same formula as validator (score = 1 - MAPE)
+
+    Use test_data_path to score on your own holdout set (same JSON format as
+    test_samples.json). That gives a better proxy for validator performance
+    before submission.
 
     Args:
         model_path: Path to ONNX model file.
         max_size_mb: Maximum model size in MB.
+        test_data_path: Optional path to custom test data JSON. If None, uses bundled samples.
 
     Returns:
         EvaluateResult with metrics and pass/fail status.
@@ -228,9 +234,10 @@ def evaluate_model(
             error_message=str(e),
         )
 
-    # Step 4: Load test data
-    features, ground_truth = get_test_data()
-    logger.debug(f"Loaded {len(features)} test samples")
+    # Step 4: Load test data (bundled or custom)
+    data_path = Path(test_data_path) if test_data_path else None
+    features, ground_truth = get_test_data(data_path)
+    logger.debug(f"Loaded {len(features)} test samples" + (f" from {data_path}" if data_path else ""))
 
     # Step 5: Run inference
     try:

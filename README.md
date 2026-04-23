@@ -22,8 +22,10 @@ RESI is a Bittensor subnet that incentivizes the development of accurate real es
 
 To ensure models generalize rather than memorize, RESI enforces a temporal separation:
 
-- **Commit Cutoff**: Models must be committed on-chain **~31 hours before evaluation**
+- **Commit Cutoff**: Models must be committed on-chain **~28–31 hours before evaluation** (configurable in blocks)
 - **Fresh Data**: Evaluation uses sales data from the **last 24 hours**
+
+  See [docs/TIMING_AND_CUTOFFS.md](docs/TIMING_AND_CUTOFFS.md) for submission timing, commit cutoff, and evaluation schedule.
 
 This guarantees that every model is tested against data that didn't exist when the model was submitted.
 

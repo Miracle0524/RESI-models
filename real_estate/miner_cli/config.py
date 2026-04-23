@@ -53,30 +53,43 @@ def get_expected_num_features() -> int:
     return len(get_feature_order())
 
 
-def load_test_samples() -> list[dict]:
+def load_test_samples(data_path: Path | None = None) -> list[dict]:
     """
-    Load test samples from shared JSON file.
+    Load test samples from JSON file.
+
+    Args:
+        data_path: Optional path to custom test data. If None, uses bundled test_samples.json.
 
     Returns:
-        List of sample dicts with 'external_id', 'actual_price', and 'features'.
+        List of sample dicts with 'actual_price' and 'features' (and optionally 'external_id').
     """
-    if not _TEST_SAMPLES_PATH.exists():
-        raise ConfigurationError(f"Test samples not found: {_TEST_SAMPLES_PATH}")
-    with open(_TEST_SAMPLES_PATH) as f:
+    path = data_path if data_path is not None else _TEST_SAMPLES_PATH
+    if not path.exists():
+        raise ConfigurationError(f"Test samples not found: {path}")
+    with open(path) as f:
         data = json.load(f)
-    return data.get("samples", [])
+    if isinstance(data, list):
+        return data
+    if "samples" in data:
+        return data["samples"]
+    raise ConfigurationError(
+        f"Test data JSON must be a list of samples or an object with 'samples' key. Got keys: {list(data.keys())}"
+    )
 
 
-def get_test_data() -> tuple[np.ndarray, np.ndarray]:
+def get_test_data(data_path: Path | None = None) -> tuple[np.ndarray, np.ndarray]:
     """
     Get test samples as numpy arrays ready for model inference.
 
+    Args:
+        data_path: Optional path to custom test data JSON. If None, uses bundled test_samples.json.
+
     Returns:
         Tuple of (features, ground_truth) where:
-        - features: (N, 73) float32 array
+        - features: (N, num_features) float32 array
         - ground_truth: (N,) float32 array of actual prices
     """
-    samples = load_test_samples()
+    samples = load_test_samples(data_path)
     feature_order = get_feature_order()
 
     features_list = []

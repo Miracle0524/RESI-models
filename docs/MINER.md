@@ -120,13 +120,17 @@ If your repository is private when validation occurs, your model will not be sco
 Validates your model and runs inference on test samples.
 
 ```bash
-miner-cli evaluate --model.path PATH [--max-size-mb MB]
+miner-cli evaluate --model.path PATH [--max-size-mb MB] [--data.path PATH]
 ```
 
 | Argument | Required | Default | Description |
 |----------|----------|---------|-------------|
 | `--model.path` | Yes | - | Path to ONNX model file |
 | `--max-size-mb` | No | 200 | Maximum model size in MB |
+| `--data.path` | No | (bundled) | Path to custom test data JSON for local scoring |
+
+**Local scoring and validator proxy:**  
+The metric used is the same as the validator: **Score = 1 - MAPE**. Your local score is not the exact score the validator will report (they use unseen data), but it is a useful proxy. For a better proxy before submission, use **`--data.path`** with your own holdout set (same JSON format as the bundled `test_samples.json`: a list of objects with `actual_price` and `features` keyed by feature name). Train on one split, hold out another, then run `miner-cli evaluate --model.path ./model.onnx --data.path ./my_holdout.json` to see how your model would score on unseen data from the same distribution.
 
 **What it checks:**
 1. File exists and is under size limit
@@ -296,11 +300,17 @@ Validators perform these checks before scoring your model:
 
 **Important:** The file you provide to `miner-cli submit` is hashed locally. This exact file must be uploaded to HuggingFace - any difference will cause validation to fail.
 
+## Training to Beat the Top
+
+For a step-by-step guide on data, training strategy (including using the top model as a base), and local scoring before submission, see **[TRAINING_GUIDE.md](TRAINING_GUIDE.md)**.
+
 ## Competition Rules
 
 ### Evaluation Schedule
 
 Evaluation runs **daily at 18:00 UTC** against the last 24 hours of real sales data. (time to be adjusted in future)
+
+For a clear breakdown of **when to submit**, **commit cutoff** (how old your commitment must be), **commit–reveal**, and how evaluation fits together, see **[TIMING_AND_CUTOFFS.md](TIMING_AND_CUTOFFS.md)**.
 
 ### Non-Disclosure States
 

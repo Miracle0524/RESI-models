@@ -27,11 +27,14 @@ def cmd_evaluate(args: argparse.Namespace) -> int:
     from .evaluate import evaluate_model
 
     print(f"Evaluating model: {args.model_path}")
+    if getattr(args, "data_path", None):
+        print(f"Using custom test data: {args.data_path}")
     print()
 
     result = evaluate_model(
         model_path=args.model_path,
         max_size_mb=args.max_size_mb,
+        test_data_path=getattr(args, "data_path", None),
     )
 
     if not result.success:
@@ -219,6 +222,15 @@ def parse_args(args: list[str] | None = None) -> argparse.Namespace:
         default=200,
         metavar="MB",
         help="Maximum model size in MB (default: 200)",
+    )
+
+    eval_parser.add_argument(
+        "--data.path",
+        dest="data_path",
+        default=None,
+        metavar="PATH",
+        help="Path to custom test data JSON (same format as test_samples.json). "
+        "Use your own holdout set for a better proxy of validator score before submission.",
     )
 
     # ─────────────────────────────────────────────────────────────────────────
